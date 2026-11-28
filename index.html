@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston County MeshCore — EOC, 911, Emory</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #57534e;
+    --paper: #f7f4ef;
+    --panel: #fffdf9;
+    --line: #e6dfd4;
+    --proposed: #b45309;
+    --proposed-soft: #fff7ed;
+    --existing: #1e4d8c;
+    --room: #6d28d9;
+    --tie: #64748b;
+    --companion: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  aside {
+    width: 400px;
+    flex: 0 0 400px;
+    overflow: auto;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 22px 22px 32px;
+  }
+  h1 { font-size: 22px; line-height: 1.2; font-weight: 600; margin: 0 0 8px; }
+  h2 { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; font-weight: 600; }
+  p { margin: 0 0 10px; }
+  .lead { color: var(--ink); }
+  .note { color: var(--muted); font-size: 13px; }
+  ol.paths { margin: 0; padding: 0; list-style: none; }
+  ol.paths li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  ol.paths li:first-child { border-top: 0; }
+  .num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--proposed); color: white;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 600;
+  }
+  .site strong { display: block; }
+  .site span { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.numc, th.numc { text-align: right; white-space: nowrap; }
+  .settings { display: grid; grid-template-columns: 110px 1fr; gap: 4px 8px; font-size: 14px; margin: 0; }
+  .settings dt { color: var(--muted); }
+  .settings dd { margin: 0; }
+  label.chk { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 14px; }
+  #map { flex: 1; min-width: 0; background: #d6d3d1; }
+  .pin { background: transparent; border: 0; }
+  .pin span {
+    display: grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #b45309;
+    color: white; font: 600 12px/1 "Segoe UI", system-ui, sans-serif;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+  }
+  .leaflet-tooltip.namelabel {
+    background: #fffdf9;
+    border: 1px solid #e6dfd4;
+    color: #1c1917;
+    font-weight: 600;
+    box-shadow: none;
+    padding: 2px 6px;
+  }
+  .pin.sq span { border-radius: 3px; width: 16px; height: 16px; }
+  .pin.room span { border-radius: 2px; transform: rotate(45deg); width: 14px; height: 14px; }
+  .pin.dot span { width: 10px; height: 10px; border-width: 1px; }
+  .leaflet-tooltip.pathlabel {
+    background: var(--proposed-soft);
+    border: 1px solid #fdba74;
+    color: #7c2d12;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.4; }
+  .leaflet-popup-content h3 { margin: 0 0 4px; font-size: 15px; }
+  .leaflet-popup-content p { margin: 0 0 6px; }
+  @media (max-width: 800px) {
+    body { flex-direction: column; }
+    aside { width: auto; flex: none; max-height: 42vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    #map { min-height: 58vh; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Houston County MeshCore</h1>
+  <p class="lead">Four facility repeaters, on the same USA preset the Warner Robins and Perry repeaters already use. The county-owned path runs north to south: Emory Warner Robins, the 911 center, the Lake Joy EOC, Emory Perry.</p>
+  <p class="note">“011 Center” is taken as the Houston County E-911 center at 200 Carl Vinson Parkway. The EOC pin is the Fire Station 5 / emergency-management complex off Lake Joy Road (102 Chief Williams Drive).</p>
+
+  <h2>County path</h2>
+  <ol class="paths">
+    <li><div class="num">1</div><div class="site"><strong>Emory Warner Robins</strong><span>1601 Watson Blvd. Nearest repeater today is 3.9 miles away. This roof is the hole in the mesh.</span></div></li>
+    <li><div class="num">2</div><div class="site"><strong>Houston County 911</strong><span>200 Carl Vinson Pkwy, 2.4 miles from the hospital. Staffed day and night.</span></div></li>
+    <li><div class="num">3</div><div class="site"><strong>EOC, Lake Joy Road</strong><span>5.3 miles from 911. Hub, room server, and the hop toward Perry. Prove this hop before adding another site.</span></div></li>
+    <li><div class="num">4</div><div class="site"><strong>Emory Perry</strong><span>1120 Morningside Dr, 4.5 miles from the EOC. NU4J-R is already 1.8 miles north of this roof.</span></div></li>
+  </ol>
+  <p class="note">Emory Warner Robins to Emory Perry is 11.8 miles. Do not plan that as a direct hop on SF7.</p>
+
+  <h2>At each building</h2>
+  <p>A rooftop repeater and a separate indoor companion. People type on the companion. The roof box only relays. The EOC also runs a room server so messages stay on the mesh when the internet is down.</p>
+  <p>Leave the public channel on, so these sites still hear the ham repeaters and the MGRA room. Add one private channel, key held by the EOC, 911, and the two hospital emergency managers.</p>
+  <p class="note">Mount clear of existing public-safety antennas. Use a non-penetrating roof mount unless the county radio shop puts it on an existing mast. Feed it from the building UPS, and keep a small battery at the radio so a generator transfer does not reboot it. Keep the coax short.</p>
+
+  <h2>Radio</h2>
+  <dl class="settings">
+    <dt>Preset</dt><dd>USA — 910.525 MHz, SF7, 62.5 kHz, CR5</dd>
+    <dt>CLI</dt><dd>set radio 910.525,62.5,7,5</dd>
+    <dt>Names</dt><dd>Emory WR, HC 911, HC EOC, Emory Perry</dd>
+    <dt>Key prefix</dt><dd>e1, 91, c0, e2 — free within 25 miles on this snapshot. Recheck before generating keys.</dd>
+  </dl>
+  <p class="note">Frequency, bandwidth, and spreading factor have to match. Coding rate is read from the packet, so AI4AT on CR8 can still be heard, but new nodes should stay on CR5. This is a Part 15 ISM channel, so hospital and 911 staff do not need an amateur license. Use only the power the radio is authorized for in this 62.5 kHz mode. Height above the roofline does more for these hops than extra power.</p>
+
+  <h2>Show on the map</h2>
+  <label class="chk"><input type="checkbox" id="show-proposed" checked> Proposed facility repeaters and the county path</label>
+  <label class="chk"><input type="checkbox" id="show-existing" checked> Repeaters already in Warner Robins and Perry</label>
+  <label class="chk"><input type="checkbox" id="show-ties" checked> Short ties from each facility to the nearest existing repeater</label>
+  <label class="chk"><input type="checkbox" id="show-room" checked> MGRA room server</label>
+  <label class="chk"><input type="checkbox" id="show-companions"> Companion nodes heard in the last two weeks</label>
+
+  <h2>Already on the air</h2>
+  <p class="note">Repeaters within the Warner Robins–Perry cluster, from the public MeshCore map on 28 Nov 2026. Miles are straight-line to the nearest of the four facilities.</p>
+  <table>
+    <thead><tr><th>Repeater</th><th>Heard</th><th>Nearest</th><th class="numc">mi</th></tr></thead>
+    <tbody id="existing-rows"></tbody>
+  </table>
+
+  <h2>If the 5.3 mile hop fails</h2>
+  <p>Do not add a fifth repeater until a traced message between temporary nodes at 911 and the EOC fails. If it fails, the interim route is already on the map: 911 to KR4CDK (1.9 mi), to KO4DIE (1.0 mi), to K3JSW (3.8 mi), to the EOC (0.9 mi). A county-owned fill would go on that same Lake Joy corridor, between Carl Vinson and Fire Station 5.</p>
+  <p class="note">Positions are the coordinates each node advertised. Home repeaters are sometimes offset from the house. Building pins are the OpenStreetMap locations of those addresses. This is a planning map, not a coverage prediction.</p>
+  <p class="note"><a href="https://map.meshcore.io/?lat=32.55&lon=-83.67&zoom=11">Live MeshCore map</a> for this area.</p>
+</aside>
+<div id="map" role="region" aria-label="Map of proposed and existing MeshCore repeaters in Warner Robins and Perry"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const proposed = [
+  { n: 1, name: "Emory WR", role: "Repeater", prefix: "e1",
+    lat: 32.616657, lon: -83.630739,
+    addr: "Emory Hospital Warner Robins, 1601 Watson Boulevard",
+    why: "East Warner Robins has companions and no repeater. The roof node’s job is the 2.4 mile hop to 911, with KR4CDK at 3.9 miles as the existing neighbor." },
+  { n: 2, name: "HC 911", role: "Repeater", prefix: "91",
+    lat: 32.596386, lon: -83.663967,
+    addr: "Houston County E-911, Houston County Annex, 200 Carl Vinson Parkway",
+    why: "The bridge between the hospital and the EOC. KR4CDK is 1.9 miles southwest, KO4DIE 2.3 miles west, PolePeter 2.6 miles west." },
+  { n: 3, name: "HC EOC", role: "Repeater and room server", prefix: "c0",
+    lat: 32.522188, lon: -83.690005,
+    addr: "Houston County EOC and Fire Station 5, 100 Lake Joy Road / 102 Chief Williams Drive",
+    why: "County hub on the Lake Joy complex. 4.5 miles to Emory Perry and 5.3 miles to 911. K3JSW is 0.9 miles west; Big Mesh Energy is 2.3 miles west." },
+  { n: 4, name: "Emory Perry", role: "Repeater", prefix: "e2",
+    lat: 32.458960, lon: -83.709726,
+    addr: "Emory Hospital Perry, 1120 Morningside Drive",
+    why: "South anchor. NU4J-R is 1.8 miles north. The county hop home is 4.5 miles to the EOC." }
+];
+
+const existing = [
+  { name: "KR4CDK_CORE", lat: 32.56970, lon: -83.66810, updated: "2026-11-23", cr: 5, pk: "af904b40",
+    note: "South Warner Robins. Sits on the path between 911 and the west-side repeaters." },
+  { name: "KO4DIE Core Repeater", lat: 32.56790, lon: -83.68560, updated: "2026-11-24", cr: 5, pk: "6f2bc5f6",
+    note: "Current advert. An older advert with the same name and a different key (51d96b57, 21 Jul 2026) is about 0.4 miles west." },
+  { name: "K3JSW TreeHtr", lat: 32.51490, lon: -83.70200, updated: "2026-11-22", cr: 5, pk: "542044b3",
+    note: "Closest existing repeater to the EOC." },
+  { name: "KO4AXV PolePeter 1W", lat: 32.58660, lon: -83.70730, updated: "2026-11-28", cr: 5, pk: "625af687",
+    note: "Northwest Warner Robins. The name says 1 W; that is the operator’s label." },
+  { name: "Big Mesh Energy", lat: 32.51130, lon: -83.72780, updated: "2026-11-26", cr: 5, pk: "99ebe0e7",
+    note: "West of the EOC, on the way toward Perry." },
+  { name: "NU4J-R", lat: 32.48350, lon: -83.71870, updated: "2026-11-18", cr: 5, pk: "f84ac9ae",
+    note: "North Perry. The neighbor Emory Perry will hear first." },
+  { name: "N4ARY TreeHtrRptr", lat: 32.53310, lon: -83.57430, updated: "2026-11-25", cr: 5, pk: "e69288c5",
+    note: "Southeast of Warner Robins. Useful for the east side of the county, not for the hospital hop." },
+  { name: "Shadetree Repeater", lat: 32.51720, lon: -83.54650, updated: "2026-11-25", cr: 5, pk: "0cf808be",
+    note: "Farther southeast. About 8 miles from every facility in this plan." },
+  { name: "N3WPA Repeater", lat: 32.66910, lon: -83.71290, updated: "2026-11-25", cr: 5, pk: "7c4dc416",
+    note: "North end of Warner Robins, toward Centerville." },
+  { name: "AI4AT Core Repeater", lat: 32.65300, lon: -83.77390, updated: "2026-11-28", cr: 8, pk: "38437c59",
+    note: "Northwest edge. Advertises coding rate 8; the rest of this cluster advertises 5. Coding rate does not have to match." }
+];
+
+const room = { name: "MGRA Room", lat: 32.58040, lon: -83.72000, updated: "2026-11-24", cr: 5, pk: "c9ec2e53",
+  note: "Room server on the west side of Warner Robins, not a repeater. The county should still run its own room at the EOC." };
+
+const companions = [
+  { name: "KC4JIR-Dave", lat: 32.61570, lon: -83.63370, updated: "2026-11-16",
+    note: "Companion on the Emory Warner Robins block. A person, not coverage." },
+  { name: "KE4LRS", lat: 32.62740, lon: -83.63750, updated: "2026-11-23",
+    note: "Two companions advertised from this north Warner Robins spot on 23 Nov." },
+  { name: "ADCSNode", lat: 32.63500, lon: -83.72220, updated: "2026-11-24", note: "Companion, northwest Warner Robins." },
+  { name: "KC4JIR -Dave", lat: 32.56500, lon: -83.58640, updated: "2026-11-18",
+    note: "Second companion, southeast Warner Robins." },
+  { name: "Krazy26", lat: 32.54280, lon: -83.65180, updated: "2026-11-21", note: "Companion, south of 911." }
+];
+
+const ties = [
+  ["Emory WR", "KR4CDK_CORE"],
+  ["HC 911", "KR4CDK_CORE"],
+  ["HC EOC", "K3JSW TreeHtr"],
+  ["Emory Perry", "NU4J-R"]
+];
+
+function miles(a, b) {
+  const R = 3958.7613;
+  const p1 = a.lat * Math.PI / 180, p2 = b.lat * Math.PI / 180;
+  const dphi = (b.lat - a.lat) * Math.PI / 180;
+  const dl = (b.lon - a.lon) * Math.PI / 180;
+  const h = Math.sin(dphi / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return R * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function fmt(m) { return m.toFixed(1); }
+
+function popup(title, rows) {
+  const body = rows.map(([k, v]) => `<p><strong>${k}.</strong> ${v}</p>`).join("");
+  return `<h3>${title}</h3>${body}`;
+}
+
+const map = L.map("map", { zoomControl: true });
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+L.control.scale({ imperial: true, metric: false }).addTo(map);
+
+const proposedLayer = L.layerGroup();
+const pathLayer = L.layerGroup();
+const existingLayer = L.layerGroup();
+const tieLayer = L.layerGroup();
+const roomLayer = L.layerGroup();
+const companionLayer = L.layerGroup();
+
+proposed.forEach((s) => {
+  const icon = L.divIcon({ className: "pin", html: `<span>${s.n}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+  L.marker([s.lat, s.lon], { icon, zIndexOffset: 500 })
+    .bindTooltip(s.name, { permanent: true, direction: "right", offset: [16, 0], className: "namelabel" })
+    .bindPopup(popup(s.name, [
+      ["Role", s.role],
+      ["Address", s.addr],
+      ["Suggested key prefix", s.prefix],
+      ["Why here", s.why]
+    ]))
+    .addTo(proposedLayer);
+});
+
+for (let i = 0; i < proposed.length - 1; i++) {
+  const a = proposed[i], b = proposed[i + 1];
+  const line = L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: "#b45309", weight: 3, opacity: 0.9 });
+  line.bindTooltip(`${fmt(miles(a, b))} mi`, { permanent: true, direction: "center", className: "pathlabel" });
+  line.addTo(pathLayer);
+}
+
+const byName = {};
+existing.forEach((s) => {
+  byName[s.name] = s;
+  let nearest = null, best = Infinity;
+  proposed.forEach((p) => {
+    const d = miles(s, p);
+    if (d < best) { best = d; nearest = p; }
+  });
+  s.nearest = nearest.name;
+  s.miles = best;
+  const icon = L.divIcon({
+    className: "pin sq",
+    html: `<span style="background:#1e4d8c"></span>`,
+    iconSize: [16, 16], iconAnchor: [8, 8]
+  });
+  L.marker([s.lat, s.lon], { icon })
+    .bindPopup(popup(s.name, [
+      ["Role", "Repeater already on the map"],
+      ["Last map update", s.updated],
+      ["Radio", `910.525 MHz, SF7, 62.5 kHz, CR${s.cr}`],
+      ["Public key", s.pk + "…"],
+      ["Nearest facility", `${s.nearest}, ${fmt(s.miles)} mi`],
+      ["Note", s.note]
+    ]))
+    .addTo(existingLayer);
+});
+
+ties.forEach(([from, to]) => {
+  const a = proposed.find((p) => p.name === from);
+  const b = byName[to];
+  L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: "#64748b", weight: 2, dashArray: "5 6", opacity: 0.85 })
+    .bindTooltip(`${fmt(miles(a, b))} mi`, { direction: "center" })
+    .addTo(tieLayer);
+});
+
+const roomIcon = L.divIcon({
+  className: "pin room",
+  html: `<span style="background:#6d28d9"></span>`,
+  iconSize: [14, 14], iconAnchor: [7, 7]
+});
+L.marker([room.lat, room.lon], { icon: roomIcon })
+  .bindPopup(popup(room.name, [
+    ["Role", "Room server"],
+    ["Last map update", room.updated],
+    ["Radio", `910.525 MHz, SF7, 62.5 kHz, CR${room.cr}`],
+    ["Public key", room.pk + "…"],
+    ["Note", room.note]
+  ]))
+  .addTo(roomLayer);
+
+companions.forEach((s) => {
+  const icon = L.divIcon({
+    className: "pin dot",
+    html: `<span style="background:#0f766e"></span>`,
+    iconSize: [10, 10], iconAnchor: [5, 5]
+  });
+  L.marker([s.lat, s.lon], { icon })
+    .bindPopup(popup(s.name, [
+      ["Role", "Companion"],
+      ["Last map update", s.updated],
+      ["Note", s.note]
+    ]))
+    .addTo(companionLayer);
+});
+
+const rows = document.getElementById("existing-rows");
+existing.slice().sort((a, b) => a.miles - b.miles).forEach((s) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${s.name}</td><td>${s.updated.slice(5)}</td><td>${s.nearest}</td><td class="numc">${fmt(s.miles)}</td>`;
+  rows.appendChild(tr);
+});
+
+function sync() {
+  const specs = [
+    ["show-proposed", proposedLayer],
+    ["show-proposed", pathLayer],
+    ["show-existing", existingLayer],
+    ["show-ties", tieLayer],
+    ["show-room", roomLayer],
+    ["show-companions", companionLayer]
+  ];
+  specs.forEach(([id, layer]) => {
+    if (document.getElementById(id).checked) layer.addTo(map);
+    else map.removeLayer(layer);
+  });
+}
+document.querySelectorAll("aside input").forEach((el) => el.addEventListener("change", sync));
+sync();
+
+const bounds = L.latLngBounds([
+  ...proposed.map((s) => [s.lat, s.lon]),
+  ...existing.map((s) => [s.lat, s.lon]),
+  [room.lat, room.lon]
+]);
+map.fitBounds(bounds.pad(0.12));
+</script>
+</body>
+</html>
