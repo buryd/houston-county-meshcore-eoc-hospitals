@@ -107,7 +107,7 @@
 <body>
 <aside>
   <h1>Houston County MeshCore</h1>
-  <p class="lead">Four facility repeaters, on the same USA preset the Warner Robins and Perry repeaters already use. The county-owned path runs north to south: Emory Warner Robins, the 911 center, the Lake Joy EOC, Emory Perry.</p>
+  <p class="lead">Four facility repeaters, on the same USA preset the Warner Robins, Perry, and Macon-area repeaters already use. The county-owned path runs north to south: Emory Warner Robins, the 911 center, the Lake Joy EOC, Emory Perry. Blue squares also show N3WPA and other repeaters north through Macon.</p>
   <p class="note">“011 Center” is taken as the Houston County E-911 center at 200 Carl Vinson Parkway. The EOC pin is the Fire Station 5 / emergency-management complex off Lake Joy Road (102 Chief Williams Drive).</p>
 
   <h2>County path</h2>
@@ -131,17 +131,17 @@
     <dt>Names</dt><dd>Emory WR, HC 911, HC EOC, Emory Perry</dd>
     <dt>Key prefix</dt><dd>e1, 91, c0, e2 — free within 25 miles on this snapshot. Recheck before generating keys.</dd>
   </dl>
-  <p class="note">Frequency, bandwidth, and spreading factor have to match. Coding rate is read from the packet, so AI4AT on CR8 can still be heard, but new nodes should stay on CR5. This is a Part 15 ISM channel, so hospital and 911 staff do not need an amateur license. Use only the power the radio is authorized for in this 62.5 kHz mode. Height above the roofline does more for these hops than extra power.</p>
+  <p class="note">Frequency, bandwidth, and spreading factor have to match. Coding rate is read from the packet, so Macon nodes advertising CR8 can still be heard, but new nodes should stay on CR5. This is a Part 15 ISM channel, so hospital and 911 staff do not need an amateur license. Use only the power the radio is authorized for in this 62.5 kHz mode. Height above the roofline does more for these hops than extra power.</p>
 
   <h2>Show on the map</h2>
   <label class="chk"><input type="checkbox" id="show-proposed" checked> Proposed facility repeaters and the county path</label>
-  <label class="chk"><input type="checkbox" id="show-existing" checked> Repeaters already in Warner Robins and Perry</label>
+  <label class="chk"><input type="checkbox" id="show-existing" checked> Existing repeaters: Warner Robins, Perry, and north through Macon</label>
   <label class="chk"><input type="checkbox" id="show-ties" checked> Short ties from each facility to the nearest existing repeater</label>
   <label class="chk"><input type="checkbox" id="show-room" checked> MGRA room server</label>
   <label class="chk"><input type="checkbox" id="show-companions"> Companion nodes heard in the last two weeks</label>
 
   <h2>Already on the air</h2>
-  <p class="note">Repeaters within the Warner Robins–Perry cluster, from the public MeshCore map on 28 Nov 2026. Miles are straight-line to the nearest of the four facilities.</p>
+  <p class="note">Existing MeshCore repeaters from the public map (snapshot 1 Dec 2026), including north of Warner Robins through Macon and above. Miles are straight-line to the nearest of the four facilities.</p>
   <table>
     <thead><tr><th>Repeater</th><th>Heard</th><th>Nearest</th><th class="numc">mi</th></tr></thead>
     <tbody id="existing-rows"></tbody>
@@ -191,10 +191,40 @@ const existing = [
     note: "Southeast of Warner Robins. Useful for the east side of the county, not for the hospital hop." },
   { name: "Shadetree Repeater", lat: 32.51720, lon: -83.54650, updated: "2026-11-25", cr: 5, pk: "0cf808be",
     note: "Farther southeast. About 8 miles from every facility in this plan." },
-  { name: "N3WPA Repeater", lat: 32.66910, lon: -83.71290, updated: "2026-11-25", cr: 5, pk: "7c4dc416",
-    note: "North end of Warner Robins, toward Centerville." },
-  { name: "AI4AT Core Repeater", lat: 32.65300, lon: -83.77390, updated: "2026-11-28", cr: 8, pk: "38437c59",
-    note: "Northwest edge. Advertises coding rate 8; the rest of this cluster advertises 5. Coding rate does not have to match." }
+  { name: "N3WPA Repeater", lat: 32.66910, lon: -83.71290, updated: "2026-12-01", cr: 5, pk: "7c4dc416",
+    note: "North of Warner Robins, toward Centerville. Bridge toward the Macon cluster." },
+  { name: "AI4AT Core Repeater", lat: 32.65300, lon: -83.77390, updated: "2026-12-01", cr: 5, pk: "38437c59",
+    note: "Northwest of Warner Robins. A separate AI4AT 1W Mobile advert is nearby and not plotted." },
+  { name: "CannonBall274@Cherry St", lat: 32.83620, lon: -83.62830, updated: "2026-12-01", cr: 8, pk: "90774e23",
+    note: "Macon. Coding rate 8; coding rate does not have to match CR5 nodes." },
+  { name: "M4GRY_MAC", lat: 32.84850, lon: -83.63310, updated: "2026-11-30", cr: 5, pk: "d719c141",
+    note: "Macon." },
+  { name: "WB4OLL Yard Repeater", lat: 32.85450, lon: -83.53320, updated: "2026-12-01", cr: 8, pk: "f175559c",
+    note: "East of Macon." },
+  { name: "CannonBall274 BOZO", lat: 32.85360, lon: -83.51630, updated: "2026-12-01", cr: 5, pk: "c7890b97",
+    note: "East of Macon." },
+  { name: "CannonBall274/Repeater", lat: 32.84480, lon: -83.44640, updated: "2026-11-29", cr: 5, pk: "a9f786bd",
+    note: "Farther east of Macon." },
+  { name: "N4RWK Repeater", lat: 32.87650, lon: -83.54890, updated: "2026-12-01", cr: 8, pk: "d7bcfdc5",
+    note: "North of Macon." },
+  { name: "Mexico Heater Repeater", lat: 32.91630, lon: -83.51180, updated: "2026-12-01", cr: 5, pk: "a7722632",
+    note: "North of Macon." },
+  { name: "M4GRY_CMSLO", lat: 32.95590, lon: -83.51590, updated: "2026-11-30", cr: 5, pk: "950ecdf2",
+    note: "North of Macon. Related M4GRY_CMS advert is nearby." },
+  { name: "M4GRY_UPR", lat: 32.96360, lon: -83.65790, updated: "2026-11-29", cr: 5, pk: "682f815c",
+    note: "North of Macon, west side." },
+  { name: "M4GRY_WRKTRK", lat: 32.98160, lon: -83.66350, updated: "2026-12-01", cr: 5, pk: "746cb703",
+    note: "North of Macon, west side." },
+  { name: "M4GGRY_GRDN", lat: 32.88160, lon: -83.33310, updated: "2026-11-30", cr: 5, pk: "f30c31b9",
+    note: "East of Macon." },
+  { name: "Dusty_01", lat: 32.86330, lon: -83.25260, updated: "2026-12-01", cr: 5, pk: "7b0bd9b8",
+    note: "Far east of Macon. Dusty_02 is nearby." },
+  { name: "M4GRY_MECHR", lat: 33.01570, lon: -83.52130, updated: "2026-11-25", cr: 5, pk: "0e9b42d6",
+    note: "North of Macon." },
+  { name: "M4GRY_STA5", lat: 33.05780, lon: -83.59900, updated: "2026-11-30", cr: 5, pk: "b37ff27e",
+    note: "Well north of Macon." },
+  { name: "M4GRY_RNDOK", lat: 33.11760, lon: -83.62630, updated: "2026-12-01", cr: 5, pk: "b4505157",
+    note: "Farthest north node in this plot." }
 ];
 
 const room = { name: "MGRA Room", lat: 32.58040, lon: -83.72000, updated: "2026-11-24", cr: 5, pk: "c9ec2e53",
