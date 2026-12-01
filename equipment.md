@@ -14,7 +14,7 @@ One 5 to 6 dBi fiberglass omni per roof, cut for 902–928 MHz, mounted above th
 
 People do not type on the rooftop box. Put a second 915 MHz board, flashed as a companion, on USB at the EOC desk, the 911 supervisor position, and each hospital emergency manager. A Heltec V4 is enough. A handheld such as a Seeed Wio Tracker L1 or LilyGO T-Echo is the better choice if that person has to leave the desk.
 
-Flash one more indoor Heltec at the EOC as the room server. A room server stores recent posts so a radio can fetch them later. A repeater only forwards a packet as it passes. The room server does not extend coverage. It only has to hear the repeater in the same building. It holds a short history, not a permanent archive.
+Flash one more indoor Heltec at the EOC as the room server. The mesh already works without the internet; the room server is for a different problem. A repeater only forwards a packet as it passes, so a companion that was off or out of range misses it. The room server keeps a short queue of recent posts and can push them when that radio comes back. It does not extend coverage. It only has to hear the repeater in the same building. A reboot clears the queue; it is not a permanent archive.
 
 ## Mounting
 

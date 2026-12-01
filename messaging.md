@@ -30,3 +30,4 @@ Share the private channel key in person or by QR code at the desk. Do not send t
 - Do not put ARES traffic on `hc-eoc` unless those ARES radios have been given that private key on purpose.
 - Any MeshCore repeater on the USA preset can forward the packets. Repeaters cannot read private-channel or direct-message text.
 - Patient records and criminal-justice data stay on the systems already approved for that information. This mesh is for operational coordination text.
+- The EOC room server holds recent posts for a companion that was off or out of range. The mesh itself does not need the internet; the room server is not a substitute for Slack or email, and it is not a permanent archive.
